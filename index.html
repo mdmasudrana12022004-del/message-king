@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2B83DB">
 <title>Message King</title>
-<link rel="icon" type="image/png" href="logo.png">
-<link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -81,7 +81,7 @@ button{cursor:pointer;border:0}
 <section id="auth" class="hide">
   <div class="card">
     <div class="brand">
-      <img src="logo.png" alt="Message King logo">
+      <img src="icon-192.png" alt="Message King logo">
       <h1>Message King</h1>
       <p>বন্ধুদের সাথে সহজে কথা বলুন</p>
     </div>
@@ -100,15 +100,16 @@ button{cursor:pointer;border:0}
 
 <section id="app" class="hide">
   <aside class="side">
-    <div class="top"><img src="logo.png" alt=""><b>Message King</b><button id="out" type="button">বের হন</button></div>
+    <div class="top"><img src="icon-192.png" alt=""><b>Message King</b><button id="out" type="button">বের হন</button></div>
     <input id="q" class="field search" placeholder="নাম বা ইমেইল দিয়ে খুঁজুন">
     <div id="list" class="list"></div>
   </aside>
   <main class="chat">
     <div id="chead" class="chead hide"><button id="back" class="back" type="button" aria-label="ফিরে যান">‹</button><div id="pav" class="av"></div><b id="pname"></b></div>
     <div id="msgs" class="msgs">
-      <div class="nochat"><img src="logo.png" alt=""><p>বাম পাশ থেকে একজনকে বেছে নিয়ে কথা শুরু করুন</p></div>
+      <div class="nochat"><img src="icon-192.png" alt=""><p>বাম পাশ থেকে একজনকে বেছে নিয়ে কথা শুরু করুন</p></div>
     </div>
+    <p id="serr" class="err hide" role="alert" style="padding:6px 14px;margin:0;background:#fff"></p>
     <form id="send" class="send hide"><input id="txt" placeholder="মেসেজ লিখুন" autocomplete="off"><button aria-label="পাঠান">➤</button></form>
   </main>
 </section>
@@ -250,7 +251,7 @@ function openChat(p){
       el.append(t); box.append(el);
     });
     box.scrollTop = box.scrollHeight;
-  }, e => { console.error(e); $("msgs").textContent = "মেসেজ লোড হয়নি। Firestore Rules ঠিক আছে কিনা দেখুন।"; });
+  }, e => { console.error(e); $("msgs").textContent = "মেসেজ লোড হয়নি: " + (e.code || e.message); });
   $("txt").focus();
 }
 
@@ -259,7 +260,7 @@ function closeChat(){
   peer = null;
   $("app").classList.remove("in-chat");
   $("chead").classList.add("hide"); $("send").classList.add("hide");
-  $("msgs").innerHTML = '<div class="nochat"><img src="logo.png" alt=""><p>বাম পাশ থেকে একজনকে বেছে নিয়ে কথা শুরু করুন</p></div>';
+  $("msgs").innerHTML = '<div class="nochat"><img src="icon-192.png" alt=""><p>বাম পাশ থেকে একজনকে বেছে নিয়ে কথা শুরু করুন</p></div>';
   renderList();
 }
 $("back").onclick = closeChat;
@@ -271,7 +272,8 @@ $("send").onsubmit = async e => {
   $("txt").value = "";
   try{
     await addDoc(collection(db,"chats",chatId(me.uid,peer.uid),"messages"),{text,from:me.uid,to:peer.uid,createdAt:serverTimestamp()});
-  }catch(err){ console.error(err); $("txt").value = text; }
+    $("serr").classList.add("hide");
+  }catch(err){ console.error(err); $("txt").value = text; $("serr").textContent = "পাঠানো যায়নি: " + (err.code || err.message); $("serr").classList.remove("hide"); }
 };
 </script>
 </body>
