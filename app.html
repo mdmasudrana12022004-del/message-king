@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2B83DB">
+<title>Message King</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2B83DB;--sky:#5BB8F2;--gold:#F6B93B;--green:#4CAF50;--red:#E5483F;--bg:#EEF5FC;--ink:#12263A;--mute:#6B7F93;--line:#DCE8F4}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+
+/* auth */
+#auth{min-height:100%;display:grid;place-items:center;padding:24px;background:linear-gradient(170deg,var(--sky),var(--blue))}
+.card{background:#fff;border-radius:24px;padding:28px 24px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(18,38,58,.25)}
+.brand{text-align:center;margin-bottom:20px}
+.brand img{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 20px rgba(43,131,219,.35)}
+.brand h1{font-size:26px;font-weight:700;margin-top:12px}
+.brand p{color:var(--mute);font-size:15px}
+.tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;padding:9px;border-radius:9px;background:none;font-weight:600;color:var(--mute)}
+.tabs button.on{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.field{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px;background:#fff}
+.field:focus{border-color:var(--blue);outline:0}
+.btn{width:100%;padding:13px;border-radius:12px;font-weight:600}
+.btn.main{background:var(--blue);color:#fff}
+.btn.alt{background:#fff;border:1.5px solid var(--line);margin-top:10px}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-bottom:6px}
+
+/* app */
+#app{height:100%;display:flex}
+.side{width:100%;background:#fff;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(120deg,var(--sky),var(--blue));color:#fff}
+.top img{width:38px;height:38px;border-radius:10px}
+.top b{font-size:19px;flex:1}
+.top button{background:rgba(255,255,255,.2);color:#fff;padding:7px 12px;border-radius:10px;font-size:14px}
+.search{margin:12px 14px 6px}
+.list{flex:1;overflow:auto;padding:4px 8px}
+.user{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border-radius:14px;background:none;text-align:left}
+.user:hover,.user.on{background:var(--bg)}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px;flex:none}
+.user small{display:block;color:var(--mute);font-size:13px}
+.empty{padding:32px 20px;text-align:center;color:var(--mute)}
+
+.chat{display:none;flex-direction:column;flex:1;min-width:0;background:var(--bg)}
+#app.in-chat .side{display:none}
+#app.in-chat .chat{display:flex}
+.chead{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:#fff;border-bottom:1px solid var(--line)}
+.chead .back{background:none;font-size:24px;padding:0 6px;color:var(--blue)}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:78%;padding:9px 13px;border-radius:18px;line-height:1.4;overflow-wrap:anywhere;background:#fff;align-self:flex-start;border-bottom-left-radius:5px;box-shadow:0 1px 2px rgba(18,38,58,.08)}
+.m.me{align-self:flex-end;background:var(--blue);color:#fff;border-radius:18px;border-bottom-right-radius:5px}
+.m time{display:block;font-size:11px;opacity:.6;text-align:right;margin-top:2px}
+.nochat{margin:auto;text-align:center;color:var(--mute);padding:20px}
+.nochat img{width:84px;border-radius:20px;opacity:.9;margin-bottom:10px}
+.send{display:flex;gap:8px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.send input{flex:1;padding:12px 16px;border:1.5px solid var(--line);border-radius:24px}
+.send input:focus{border-color:var(--blue);outline:0}
+.send button{width:46px;height:46px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:20px;font-weight:700}
+
+
+/* v4: WhatsApp-style chat */
+.search{width:calc(100% - 28px)}
+.msgs{background:#E6EFF8 radial-gradient(rgba(43,131,219,.10) 1.2px,transparent 1.5px) 0 0/22px 22px}
+.m{padding:7px 10px 4px;border-radius:12px;border-top-left-radius:3px;box-shadow:0 1px 1px rgba(18,38,58,.15)}
+.m.me{background:#D3E9FF;color:var(--ink);border-radius:12px;border-top-right-radius:3px}
+.m time{display:flex;justify-content:flex-end;gap:4px;font-size:11px;opacity:.65;margin-top:1px}
+.m.fail{background:#FFE3E0;cursor:pointer}
+.m small{display:block;color:var(--red);font-size:12px;margin-top:2px}
+.day{align-self:center;background:#fff;color:var(--mute);font-size:12px;padding:3px 12px;border-radius:10px;margin:8px 0;box-shadow:0 1px 1px rgba(18,38,58,.1)}
+@media(min-width:760px){
+  .side{width:340px;flex:none}
+  #app.in-chat .side{display:flex}
+  .chat{display:flex}
+  .back{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<section id="auth" class="hide">
+  <div class="card">
+    <div class="brand">
+      <img src="icon-192.png" alt="Message King logo">
+      <h1>Message King</h1>
+      <p>বন্ধুদের সাথে সহজে কথা বলুন</p>
+    </div>
+    <div class="tabs">
+      <button id="tLogin" class="on" type="button">লগইন</button>
+      <button id="tSign" type="button">নতুন অ্যাকাউন্ট</button>
+    </div>
+    <input id="name" class="field hide" placeholder="আপনার নাম" autocomplete="name">
+    <input id="email" class="field" type="email" placeholder="ইমেইল" autocomplete="email">
+    <input id="pass" class="field" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password">
+    <p id="err" class="err" role="alert"></p>
+    <button id="go" class="btn main" type="button">লগইন করুন</button>
+    <button id="google" class="btn alt" type="button">Google দিয়ে চালিয়ে যান</button>
+  </div>
+</section>
+
+<section id="app" class="hide">
+  <aside class="side">
+    <div class="top"><img src="icon-192.png" alt=""><b>Message King <small style="font-weight:400;opacity:.75;font-size:12px">v4</small></b><button id="out" type="button">বের হন</button></div>
+    <input id="q" class="field search" placeholder="নাম বা ইমেইল দিয়ে খুঁজুন">
+    <div id="list" class="list"></div>
+  </aside>
+  <main class="chat">
+    <div id="chead" class="chead hide"><button id="back" class="back" type="button" aria-label="ফিরে যান">‹</button><div id="pav" class="av"></div><b id="pname"></b></div>
+    <div id="msgs" class="msgs">
+      <div class="nochat"><img src="icon-192.png" alt=""><p>বাম পাশ থেকে একজনকে বেছে নিয়ে কথা শুরু করুন</p></div>
+    </div>
+    <p id="serr" class="err hide" role="alert" style="padding:6px 14px;margin:0;background:#fff"></p>
+    <form id="send" class="send hide"><input id="txt" placeholder="মেসেজ লিখুন" autocomplete="off"><button aria-label="পাঠান">➤</button></form>
+  </main>
+</section>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,doc,setDoc,collection,onSnapshot,addDoc,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD_yiSB5KX9wmA5p7ioYuUVu5tm5HOkAS0",
+  authDomain: "message-king-ddbf5.firebaseapp.com",
+  projectId: "message-king-ddbf5",
+  storageBucket: "message-king-ddbf5.firebasestorage.app",
+  messagingSenderId: "322954687222",
+  appId: "1:322954687222:web:b0349dbbc42061afb8f2d7"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(app,{experimentalForceLongPolling:true});
+const $ = id => document.getElementById(id);
+
+let signup = false, me = null, users = [], peer = null, unsubMsgs = null, serverMsgs = [], pending = [];
+const colors = ["#2B83DB","#4CAF50","#E5483F","#E09A12","#8E5BD6","#14A3A3"];
+const colorOf = s => colors[[...s].reduce((a,c)=>a+c.charCodeAt(0),0) % colors.length];
+const initial = n => (n||"?").trim().charAt(0).toUpperCase();
+const errText = c => ({
+  "auth/invalid-email":"ইমেইলটি সঠিক নয়",
+  "auth/missing-password":"পাসওয়ার্ড লিখুন",
+  "auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন",
+  "auth/email-already-in-use":"এই ইমেইলে আগেই অ্যাকাউন্ট আছে, লগইন করুন",
+  "auth/invalid-credential":"ইমেইল বা পাসওয়ার্ড ভুল",
+  "auth/user-not-found":"এই ইমেইলে অ্যাকাউন্ট নেই",
+  "auth/wrong-password":"পাসওয়ার্ড ভুল",
+  "auth/operation-not-allowed":"Firebase-এ এই লগইন পদ্ধতি চালু নেই",
+  "auth/popup-closed-by-user":"Google লগইন বন্ধ করা হয়েছে",
+  "auth/invalid-api-key":"apiKey ঠিক নেই, কোডে সঠিক apiKey বসান",
+  "auth/api-key-not-valid.-please-pass-a-valid-api-key.":"apiKey ঠিক নেই, কোডে সঠিক apiKey বসান",
+  "auth/network-request-failed":"ইন্টারনেট সংযোগ দেখুন"
+}[c] || "কিছু একটা সমস্যা হয়েছে: " + c);
+
+function setMode(s){
+  signup = s;
+  $("tLogin").classList.toggle("on",!s); $("tSign").classList.toggle("on",s);
+  $("name").classList.toggle("hide",!s);
+  $("go").textContent = s ? "অ্যাকাউন্ট খুলুন" : "লগইন করুন";
+  $("pass").autocomplete = s ? "new-password" : "current-password";
+  $("err").textContent = "";
+}
+$("tLogin").onclick = () => setMode(false);
+$("tSign").onclick = () => setMode(true);
+
+async function saveUser(u,name){
+  await setDoc(doc(db,"users",u.uid),{uid:u.uid,name:name||u.displayName||u.email.split("@")[0],email:u.email,seen:serverTimestamp()},{merge:true});
+}
+
+$("go").onclick = async () => {
+  const email = $("email").value.trim(), pass = $("pass").value, name = $("name").value.trim();
+  $("err").textContent = "";
+  if(signup && !name){ $("err").textContent = "আপনার নাম লিখুন"; return; }
+  try{
+    if(signup){
+      const c = await createUserWithEmailAndPassword(auth,email,pass);
+      await updateProfile(c.user,{displayName:name});
+      await saveUser(c.user,name);
+    } else {
+      await signInWithEmailAndPassword(auth,email,pass);
+    }
+  }catch(e){ $("err").textContent = errText(e.code); }
+};
+$("google").onclick = async () => {
+  try{ await signInWithPopup(auth,new GoogleAuthProvider()); }
+  catch(e){ $("err").textContent = errText(e.code); }
+};
+$("out").onclick = () => signOut(auth);
+
+let unsubUsers = null;
+onAuthStateChanged(auth, async u => {
+  me = u;
+  $("auth").classList.toggle("hide",!!u);
+  $("app").classList.toggle("hide",!u);
+  if(unsubUsers){ unsubUsers(); unsubUsers = null; }
+  if(!u){ closeChat(); return; }
+  try{ await saveUser(u); }catch(e){ console.error(e); }
+  unsubUsers = onSnapshot(collection(db,"users"), s => {
+    users = s.docs.map(d => d.data()).filter(x => x.uid !== u.uid);
+    renderList();
+  }, e => console.error(e));
+});
+
+function renderList(){
+  const q = $("q").value.trim().toLowerCase();
+  const l = users.filter(x => (x.name+" "+x.email).toLowerCase().includes(q))
+                 .sort((a,b) => a.name.localeCompare(b.name));
+  const box = $("list"); box.textContent = "";
+  if(!l.length){
+    const d = document.createElement("div"); d.className = "empty";
+    d.textContent = users.length ? "কাউকে খুঁজে পাওয়া যায়নি" : "এখনো কেউ নেই। বন্ধুকে অ্যাপে সাইন আপ করতে বলুন।";
+    box.append(d); return;
+  }
+  l.forEach(x => {
+    const b = document.createElement("button");
+    b.className = "user" + (peer && peer.uid === x.uid ? " on" : "");
+    const av = document.createElement("div"); av.className = "av"; av.style.background = colorOf(x.name); av.textContent = initial(x.name);
+    const t = document.createElement("div");
+    const n = document.createElement("b"); n.textContent = x.name;
+    const s = document.createElement("small"); s.textContent = x.email;
+    t.append(n,s); b.append(av,t);
+    b.onclick = () => openChat(x);
+    box.append(b);
+  });
+}
+$("q").oninput = renderList;
+
+const chatId = (a,b) => [a,b].sort().join("_");
+
+function openChat(p){
+  peer = p; serverMsgs = []; pending = [];
+  if(unsubMsgs) unsubMsgs();
+  $("app").classList.add("in-chat");
+  $("chead").classList.remove("hide"); $("send").classList.remove("hide");
+  $("pname").textContent = p.name;
+  const av = $("pav"); av.textContent = initial(p.name); av.style.background = colorOf(p.name);
+  renderList();
+  const qy = query(collection(db,"chats",chatId(me.uid,p.uid),"messages"),orderBy("createdAt"));
+  let got = false;
+  setTimeout(() => { if(!got && peer === p){ $("serr").textContent = "সার্ভারের সাথে সংযোগ হচ্ছে না (৮ সেকেন্ড পার)"; $("serr").classList.remove("hide"); } }, 8000);
+  unsubMsgs = onSnapshot(qy, s => {
+    got = true; $("serr").classList.add("hide");
+    serverMsgs = s.docs.map(d => ({id:d.id,...d.data(),saved:!d.metadata.hasPendingWrites}));
+    renderMsgs();
+  }, e => { console.error(e); $("msgs").textContent = "মেসেজ লোড হয়নি: " + (e.code || e.message); });
+  $("txt").focus();
+}
+
+function closeChat(){
+  if(unsubMsgs){ unsubMsgs(); unsubMsgs = null; }
+  peer = null;
+  $("app").classList.remove("in-chat");
+  $("chead").classList.add("hide"); $("send").classList.add("hide");
+  $("msgs").innerHTML = '<div class="nochat"><img src="icon-192.png" alt=""><p>বাম পাশ থেকে একজনকে বেছে নিয়ে কথা শুরু করুন</p></div>';
+  renderList();
+}
+$("back").onclick = closeChat;
+
+function dayLabel(d){
+  const t = new Date(), y = new Date(Date.now()-864e5);
+  if(d.toDateString() === t.toDateString()) return "আজ";
+  if(d.toDateString() === y.toDateString()) return "গতকাল";
+  return d.toLocaleDateString("bn-BD",{day:"numeric",month:"long"});
+}
+
+function renderMsgs(){
+  const box = $("msgs"); box.textContent = "";
+  const ids = new Set(serverMsgs.map(m => m.id));
+  const all = serverMsgs.concat(pending.filter(x => !ids.has(x.id)));
+  if(!all.length){
+    const d = document.createElement("div"); d.className = "nochat";
+    d.textContent = (peer ? peer.name : "") + "-কে প্রথম মেসেজটা পাঠান";
+    box.append(d); return;
+  }
+  let last = "";
+  all.forEach(m => {
+    const dt = m.createdAt && m.createdAt.toDate ? m.createdAt.toDate() : new Date();
+    if(dt.toDateString() !== last){
+      last = dt.toDateString();
+      const l = document.createElement("div"); l.className = "day"; l.textContent = dayLabel(dt); box.append(l);
+    }
+    const mine = m.from === me.uid;
+    const el = document.createElement("div");
+    el.className = "m" + (mine ? " me" : "") + (m.state === "failed" ? " fail" : "");
+    el.append(document.createTextNode(m.text));
+    const t = document.createElement("time");
+    t.textContent = dt.toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"}) + (mine ? (m.state ? " …" : (m.saved ? " ✓" : " …")) : "");
+    el.append(t);
+    if(m.state === "failed"){
+      const w = document.createElement("small"); w.textContent = "পাঠানো যায়নি (" + m.err + "), আবার চেষ্টা করতে চাপুন"; el.append(w);
+      el.onclick = () => sendMsg(null, m);
+    } else if(m.state === "sending" && m.slow){
+      const w = document.createElement("small"); w.textContent = "সার্ভারের সাথে সংযোগ হচ্ছে না, ইন্টারনেট দেখুন"; el.append(w);
+    }
+    box.append(el);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendMsg(text, retry){
+  const cid = chatId(me.uid,peer.uid);
+  const item = retry || {ref:doc(collection(db,"chats",cid,"messages")), text, from:me.uid};
+  item.id = item.ref.id; item.state = "sending"; item.err = ""; item.slow = false;
+  if(!retry) pending.push(item);
+  renderMsgs();
+  const slowT = setTimeout(() => { if(item.state === "sending"){ item.slow = true; renderMsgs(); } }, 10000);
+  try{
+    await setDoc(item.ref,{text:item.text,from:me.uid,to:peer.uid,createdAt:serverTimestamp()});
+    pending = pending.filter(x => x !== item);
+  }catch(err){
+    console.error(err); item.state = "failed"; item.err = err.code || err.message;
+  }
+  clearTimeout(slowT); renderMsgs();
+}
+
+$("send").onsubmit = e => {
+  e.preventDefault();
+  const t = $("txt").value.trim();
+  if(!t || !peer) return;
+  $("txt").value = "";
+  sendMsg(t);
+};
+</script>
+</body>
+</html>
