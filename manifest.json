@@ -1,0 +1,15 @@
+{
+  "name": "Message King",
+  "short_name": "Message King",
+  "description": "বন্ধুদের সাথে সহজে কথা বলুন",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2B83DB",
+  "theme_color": "#2B83DB",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

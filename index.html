@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#2B83DB">
 <title>Message King</title>
 <link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -100,7 +101,7 @@ button{cursor:pointer;border:0}
 
 <section id="app" class="hide">
   <aside class="side">
-    <div class="top"><img src="icon-192.png" alt=""><b>Message King</b><button id="out" type="button">বের হন</button></div>
+    <div class="top"><img src="icon-192.png" alt=""><b>Message King <small style="font-weight:400;opacity:.75;font-size:12px">v3</small></b><button id="out" type="button">বের হন</button></div>
     <input id="q" class="field search" placeholder="নাম বা ইমেইল দিয়ে খুঁজুন">
     <div id="list" class="list"></div>
   </aside>
@@ -117,7 +118,7 @@ button{cursor:pointer;border:0}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,setDoc,collection,onSnapshot,addDoc,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,doc,setDoc,collection,onSnapshot,addDoc,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD_yiSB5KX9wmA5p7ioYuUVu5tm5HOkAS0",
@@ -130,7 +131,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+const db = initializeFirestore(app,{experimentalForceLongPolling:true});
 const $ = id => document.getElementById(id);
 
 let signup = false, me = null, users = [], peer = null, unsubMsgs = null;
@@ -236,7 +237,10 @@ function openChat(p){
   const av = $("pav"); av.textContent = initial(p.name); av.style.background = colorOf(p.name);
   renderList();
   const qy = query(collection(db,"chats",chatId(me.uid,p.uid),"messages"),orderBy("createdAt"));
+  let got = false;
+  setTimeout(() => { if(!got && peer === p){ $("serr").textContent = "সার্ভারের সাথে সংযোগ হচ্ছে না (৮ সেকেন্ড পার)"; $("serr").classList.remove("hide"); } }, 8000);
   unsubMsgs = onSnapshot(qy, s => {
+    got = true; $("serr").classList.add("hide");
     const box = $("msgs"); box.textContent = "";
     if(s.empty){
       const d = document.createElement("div"); d.className = "nochat"; d.textContent = p.name + "-কে প্রথম মেসেজটা পাঠান";
